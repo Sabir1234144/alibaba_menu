@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALI BABA — Онлайн Меню</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #fcf9f5;
+            color: #2c2520;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.85)), url('https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1000') center/cover;
+            color: #e5d4c0;
+            text-align: center;
+            padding: 50px 20px;
+            border-bottom: 4px solid #b3925d;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: #f3e5d8;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #b5a490;
+        }
+
+        .categories-container {
+            position: sticky;
+            top: 0;
+            background-color: #1a1f1d;
+            padding: 12px 8px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+
+        .categories-container::-webkit-scrollbar {
+            height: 0px;
+        }
+
+        .category-btn {
+            background-color: transparent;
+            color: #c9b097;
+            border: 1px solid #3d352e;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn.active, .category-btn:hover {
+            background-color: #b3925d;
+            color: #ffffff;
+            border-color: #b3925d;
+        }
+
+        .menu-section {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .category-block {
+            display: none;
+        }
+
+        .category-block.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .category-title {
+            font-size: 1.6rem;
+            color: #1a1f1d;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #b3925d;
+            padding-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .menu-item {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #eae5df;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a1f1d;
+        }
+
+        .item-price {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #b37d14;
+            white-space: nowrap;
+            background-color: #fdf7ee;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .item-desc {
+            font-size: 0.88rem;
+            color: #5c554e;
+            line-height: 1.4;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 2.2rem; }
+            .menu-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ALI BABA</h1>
+        <p>Кафе & Ресторан • Полное Электронное Меню</p>
+    </header>
+
+    <div class="categories-container">
+        <button class="category-btn active" onclick="filterCategory('breakfast')">Завтраки</button>
+        <button class="category-btn" onclick="filterCategory('soups')">Супы</button>
+        <button class="category-btn" onclick="filterCategory('salads')">Салаты и Закуски</button>
+        <button class="category-btn" onclick="filterCategory('doners')">Донеры</button>
+        <button class="category-btn" onclick="filterCategory('east-main')">Горячее & Лагманы</button>
+        <button class="category-btn" onclick="filterCategory('pizza')">Пицца & Хачапури</button>
+        <button class="category-btn" onclick="filterCategory('sushi')">Суши & Роллы</button>
+        <button class="category-btn" onclick="filterCategory('drinks')">Напитки & Бар</button>
+        <button class="category-btn" onclick="filterCategory('desserts-other')">Десерты, Комбо & Гарниры</button>
+    </div>
+
+    <main class="menu-section">
+
+        <div id="breakfast" class="category-block active">
+            <h2 class="category-title">Завтраки</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Каша овсяная / Рисовая</span><span class="item-price">900 ₸</span></div><p class="item-desc">На молоке, сливках со сливочным маслом и сезонными фруктами.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Каша Гречневая</span><span class="item-price">900 ₸</span></div><p class="item-desc">Сытная каша на молоке и сливках со сливочным маслом и фруктами.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Фирменные сырники</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Творог, сметана, клюквенный соус, сезонные фрукты.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Сытный завтрак</span><span class="item-price">1 900 ₸</span></div><p class="item-desc">Куриные колбаски, картофель фри, яичница, шампиньоны, лук, красный перец, специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Омлет</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Яйцо, тостерный хлеб, огурцы, помидоры, кетчуп и майонез.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Картофельные драники</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Картофель, специи, яйцо, микс салата, фирменный соус.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Блины (3 шт)</span><span class="item-price">1 300 ₸</span></div><p class="item-desc">С бананом и фруктами, поливается шоколадным топингом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Блины с мясом (3 шт)</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Домашние сытные блины с мясной начинкой. Подаются со сметаной.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Блины с творогом (3 шт)</span><span class="item-price">1 600 ₸</span></div><p class="item-desc">Нежные сладкие блины. Подаются со сметаной.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Блины с творогом и зеленым луком (3 шт)</span><span class="item-price">1 600 ₸</span></div><p class="item-desc">Оригинальное сочетание творога и зелени. Подаются со сметаной.</p></div>
+            </div>
+        </div>
+
+        <div id="soups" class="category-block">
+            <h2 class="category-title">Супы (Традиционные и Восточные)</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Солянка</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Овощи, копченый рулет, ветчина, подается с домашней сметаной и зеленью.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Суп лапша по-домашнему</span><span class="item-price">1 100 ₸</span></div><p class="item-desc">Домашняя курица с лапшичкой и ароматной свежей зеленью.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Пельмени с бульоном</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Фирменные пельмешки собственного производства Ali Baba, мясной наваристый бульон, домашняя сметана.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Тыквенный крем-суп</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Бархатистое тыквенное пюре со сливками, микрозелень. Подается с бородинским хлебом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Шорпо с говядиной</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Традиционный мясной восточный суп с крупным сочным куском говядины и зеленью.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чечевичный крем-суп</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Чечевица, овощи, мясной бульон. Подается с долькой лимона и хрустящими крутонами.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Окрошка</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Мясное ассорти, огурец, редиска, кефир, майонез, картофель, минеральная вода, зелень.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Кукси (3 шт)</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Лапша кукси, отварная говядина, огурцы, редиска, помидоры, омлет, зелень, специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Манпар</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Мясо говядина, перец, специи, кусочки теста, ароматная суйру подлива.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Пельмени по-пекински</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Мини пельмешки с наваристым бульоном, чесноком и суйру подливой.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Суан Тан Ру</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Пельмени по-пекински средней остроты, перец п/г, древесный черный гриб, шампиньоны.</p></div>
+            </div>
+        </div>
+
+        <div id="salads" class="category-block">
+            <h2 class="category-title">Салаты и Закуски</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Салат от шефа</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Мясо говядина,баклажаны,перец болгарский,черри,рукола,брынза,базелик,соевый соус,свит чили соус,специи ,масло растительное.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Цезарь с куриным филе</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Классический микс салата с сочным айсбергом, запеченной курочкой, сухариками и соусом цезарь.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Курица с ананасом</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Куриное филе, ананас, сладкая кукуруза, яйцо, огурец, майонез.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Малибу</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Копченая курица, сыр, кукуруза, томаты, сухарики, свежие огурцы, зелень, майонез/масло.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Свежий салат</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Огурцы, помидоры, репчатый лук, свежая зелень. Заправка на выбор: майонез или масло.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Теплый салат из баклажан</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Говядина, баклажаны, перец болгарский, руккола, соус чили, чеснок, растительное масло.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Мужской каприз</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Лист салата, овощи, корнишоны, сыр, охотничьи колбаски, зелень, сметана со специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Салат Азия</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Мясо говядина, огурцы, корнишоны, красный лук, болгарский перец, специи, фирменный соус.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хрустящие баклажаны</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Микс салата, огурцы, баклажаны фри, помидоры черри, кунжут, пикантный соус сладкий чили.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Салат огурцы с мясом</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Огурцы, сочная говядина, укроп, болгарский перец, соевый соус, чесночные специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Мясо по-тайски (горячий салат)</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Говядина, огурцы, помидоры, перец п/г, специи. На выбор гарнир: рис или картофель фри.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Курица по-тайски (горячий салат)</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Куриное филе, огурцы, томаты, перец п/г, специи. На выбор гарнир: рис или картофель фри.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Мошуру сай</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Обжаренная говядина, черные древесные грибы, яйца, перец п/г, специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Могуру сай </span><span class="item-price">2 800 ₸</span></div><p class="item-desc">Куриное филе, нежные шампиньоны, яйца, перец п/г, традиционные специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Карин сай</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Обжаренная требуха с полугорьким перцем и ароматными восточными специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Жареная фунчоза с мясом</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Говядина, пекинская капуста, черные древесные грибы, перец п/г, специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Спаржа с овощами</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Нежная спаржа, обжаренная с миксом сезонных овощей и специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Куриные наггетсы с фри</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Хрустящие наггетсы и картофель фри. Подаются с томатным кетчупом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Крылышки в кляре</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Сочные куриные крылышки в фирменном хрустящем кляре.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Сырные палочки</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Палочки из нежного сметанного сыра в панировочных сухарях.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Куриные палочки</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Куриное филе в специальной аппетитной ультра-хрустящей панировке.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чебуреки (3 шт)</span><span class="item-price">1 600 ₸</span></div><p class="item-desc">Говядина, лук, специи. Подаются с кетчупом и домашней сметаной.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чебуреки с джусаем (3 шт)</span><span class="item-price">1 000 ₸</span></div><p class="item-desc">Свежий джусай, яйцо, лук, специи. Подаются с кетчупом и сметаной.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чебуреки с яйцом и джусаем (3 шт)</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Насыщенная начинка из яйца и джусая в хрустящем тесте.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чебуреки с картошкой</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">С нежным картофельным пюре. Подаются со сметаной.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Манты с мясом (3 шт)</span><span class="item-price">1 100 ₸</span></div><p class="item-desc">Мясо говядина, лук, специи. На выбор соус: аджика или восточный ладжан.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Самса с мясом (3 шт)</span><span class="item-price">1 000 ₸</span></div><p class="item-desc">Слоеное тесто, рубленая говядина, лук, специи. Подается с соусом на выбор.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Самса с курицей (3 шт)</span><span class="item-price">1 000 ₸</span></div><p class="item-desc">С начинкой из куриного филе и лука со специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Самса с тыквой (3 шт)</span><span class="item-price">900 ₸</span></div><p class="item-desc">Сладковатая сочная начинка из тыквы и лука.</p></div>
+            </div>
+        </div>
+
+        <div id="doners" class="category-block">
+            <h2 class="category-title">Донеры</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер в лаваше (Говядина/Ассорти)</span><span class="item-price">2 200 ₸</span></div><p class="item-desc">Картофель фри, томаты, свежий огурец, сочное мясо, фирменный донер-соус, кетчуп.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер куриный в лаваше</span><span class="item-price">2 100 ₸</span></div><p class="item-desc">Картофель фри, томаты, свежий огурец, куриное мясо, белый донер-соус, кетчуп.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер 1.5 в лаваше (Говядина/Ассорти)</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Полуторная огромная порция донера в лаваше со всеми овощами и соусом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер 1.5 в лаваше куриный</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Увеличенный донер с куриным филе, фри, огурцами, томатами и соусом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер в батоне (Говядина/Ассорти)</span><span class="item-price">2 300 ₸</span></div><p class="item-desc">В хрустящем батоне: фри, помидоры, свежий огурец, мясо, соус донер, кетчуп.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер в батоне куриный</span><span class="item-price">2 200 ₸</span></div><p class="item-desc">В свежем батоне с начинкой из сочной курицы, овощей, картофеля и соусов.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер на тарелке (Говядина/Ассорти/Куриный)</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Мясо, картофель фри, рис, турецкий хлеб, микс салата, фирменный белый соус, обжаренные во фритюре помидор и полугорький перец, лаваш, донер-соус.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер в лепешке (Говяжий,Асорти/Куриный)</span><span class="item-price">2 300/2 200 ₸</span></div><p class="item-desc">Куриное мясо с рисом, картофелем фри, турецким хлебом, лавашом, салатом и овощами фри.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Донер "Искандер"</span><span class="item-price">3 600 ₸</span></div><p class="item-desc">Тонкие ломтики донер-мяса на кусочках хрустящего крутона, политые горячим томатным соусом и густым йогуртом.</p></div>
+            </div>
+        </div>
+
+        <div id="east-main" class="category-block">
+            <h2 class="category-title">Горячие блюда, Лагманы и Жаровни</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Домашний лагман</span><span class="item-price">1 700 ₸</span></div><p class="item-desc">Говядина ,редька,сельдерей,картофель ,жандо,специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Плов по-ташкентски</span><span class="item-price">1 900 ₸</span></div><p class="item-desc">Традиционный узбекский плов из лазера с нутом, изюмом и кусочками казы.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Манты (5 шт)</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Классические паровые манты с начинкой из сочной рубленой говядины и лука со специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Говядина на жаровне с овощами</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Кусочки говядины, обжаренные с миксом сочных овощей, подаются шипящими на чугунной жаровне.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Бараньи ребрышки на жаровне</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Нежные бараньи ребрышки с овощами и восточными специями на горячей жаровне.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Курица на жаровне с овощами</span><span class="item-price">2 300 ₸</span></div><p class="item-desc">Половинка или кусочки курицы, обжаренные до золотистой корочки с овощами на жаровне.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Судак</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Филе судака с овощами,специями,подается на жаровне.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Бефстроганов</span><span class="item-price">2 200 ₸</span></div><p class="item-desc">Нежная телятина в густом сливочном соусе. Подается с картофельным пюре и маринованными огурчиками.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Курочка в сливочном соусе</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Филе курицы со свежими шампиньонами под нежным сливочным соусом и запеченным картофелем.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хошан (5 шт)</span><span class="item-price">1 900 ₸</span></div><p class="item-desc">Традиционные жареные уйгурские манты с сочной мясной начинкой.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Фри с мясом</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Картофель фри, обжаренный на сильном огне с говядиной, перцем, бальзамическим уксусом и кунжутом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Казан-кебаб</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Баранина обжареная в казане с хрустящим луком и специями, подаются на жаровне.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Суйру лагман</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Тянутая вручную лапша, тонко нарезанные овощи, говядина, фирменная подлива.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Гуйру лагман</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Лапша ручного приготовления с крупной полухрустящей нарезкой овощей и сочным мясом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Суйру ганфан</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Тонко нарезанные овощи с говядиной в подливе. На гарнир подается рассыпчатый рис.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Гуйру ганфан</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Крупно нарезанные сочные овощи с мясом и ароматной подливой в сочетании с рисом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ха-Хо Лагман</span><span class="item-price">1 700 ₸</span></div><p class="item-desc">Лагманная лапша с овощами, обжаренным яйцом, говядиной и специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Суйру цомян (Жареный)</span><span class="item-price">1 900 ₸</span></div><p class="item-desc">Обжаренное на воке лагманное тесто с овощами средней нарезки, говядиной и специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Гуйру цомян (Жареный)</span><span class="item-price">1 900 ₸</span></div><p class="item-desc">Жареная лапша с крупно нарезанными овощами и мясом с пикантным ароматом дымка.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Могуру лагман</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Лапша, говядина, овощи средней нарезки, древесные грибы, специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Мошуру лагман</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Лапша, говядина, овощи средней нарезки, шампиньоны, специи.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Лазыру лагман</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Острый лагман с овощами и говядиной.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Лазджи лагман</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Курица, овощи средней нарезки, жгучие специи. Яркий острый вкус.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Дянь-Дянь цомян</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Жареная говядина, мелко рубленные овощи, лагманное тесто, жареный подлив суйру.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ган Бян цомян</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">перец полу горький,говядина, обжареное тесто, специями и джусаем.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Кабырга лагман</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Лагман ручной тяжки с нежными бараньими ребрышками, пекинской капустой и перцем п/г.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ali Baba лагман</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Фирменный богатый состав: древесные грибы, шампиньоны, фунчоза, перец п/г, яйцо, говядина, тесто.</p></div>
+            </div>
+        </div>
+
+        <div id="pizza" class="category-block">
+            <h2 class="category-title">Пицца и Выпечка</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Маргарита</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Фирменный томатный соус, много нежной моцареллы.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Пепперони</span><span class="item-price">2 800 ₸</span></div><p class="item-desc">Фирменный соус, пикантная колбаса салями/пепперони, моцарелла.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Цыпленок Барбекю</span><span class="item-price">2 800 ₸</span></div><p class="item-desc">Томатный соус, моцарелла, сочный цыпленок, сладкий красный лук.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Пицца "Ali Baba"</span><span class="item-price">3 100 ₸</span></div><p class="item-desc">Фирменный соус, моцарелла, чеддер, сочное донерное мясо, болгарский перец, томаты.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Кальцоне (Закрытая пицца)</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Фирменный соус, моцарелла, нежная телячья ветчина, шампиньоны, томаты.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Сырная пицца</span><span class="item-price">2 600 ₸</span></div><p class="item-desc">Для любителей сыра: соус, двойная порция моцареллы и насыщенный чеддер.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Пицца Цезарь</span><span class="item-price">3 500 ₸</span></div><p class="item-desc">Фирменый сливочный соус, моцарелла, запеченная курочка, томаты черри, свежий салат айсберг, пармезан.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Пицца Мексика</span><span class="item-price">3 300 ₸</span></div><p class="item-desc">Фирменый острый соус, халапеньо, болгарский перец, красный лук, мясо, моцарелла, томаты.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Куриная</span><span class="item-price">2 500 ₸</span></div><p class="item-desc">Фирменный томатный соус,говяжий фарш,болгарский перец,помидоры и много нежной моцареллы.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Колбасная пицца</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Мясное изобилие: говяжья ветчина, вареная колбаса, ароматный сервелат, моцарелла.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Грибная пицца</span><span class="item-price">2 700 ₸</span></div><p class="item-desc">Консервированные грибы, томаты, маслны, соус, сыр мацарелла.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Мясная пицца</span><span class="item-price">3 600 ₸</span></div><p class="item-desc">Фирменный соус, обжаренный говяжий фарш, болгарский перец, томаты, моцарелла.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хачапури по-мегрельски</span><span class="item-price">3 500 ₸</span></div><p class="item-desc">Дрожжевое нежное тесто с двойной порцией сыра моцарелла (внутри и снаружи).</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хачапури по-аджарски</span><span class="item-price">2 800 ₸</span></div><p class="item-desc">Традиционная лодочка с начинкой из расплавленного сыра моцарелла и яичного желтка со сливочным маслом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хычины с сыром</span><span class="item-price">1 600 ₸</span></div><p class="item-desc">Тонкая кавказская лепешка с нежной сырной начинкой внутри.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хычины с сыром и зеленью</span><span class="item-price">1 600 ₸</span></div><p class="item-desc">Тонкая лепешка со смесью расплавленного сыра и свежей зелени.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хычины с картофелем</span><span class="item-price">1 500 ₸</span></div><p class="item-desc">Традиционная лепешка из тонкого теста с ароматным картофельным наполнением.</p></div>
+            </div>
+        </div>
+
+        <div id="sushi" class="category-block">
+            <h2 class="category-title">Суши и Роллы</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Саке хосомаки</span><span class="item-price">2 000 ₸</span></div><p class="item-desc">Классический тонкий ролл со свежей слабосоленой семгой.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Унаги хосомаки</span><span class="item-price">1 400 ₸</span></div><p class="item-desc">Классический ролл с копченым угрем и соусом унаги.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Каппа маки</span><span class="item-price">1 100 ₸</span></div><p class="item-desc">Легкий классический ролл со свежим хрустящим огурцом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ролл с крабом</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Классический простой ролл со снежным крабом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ролл с креветками</span><span class="item-price">1 900 ₸</span></div><p class="item-desc">Простой ролл с креветкой и рисом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Запеченный с крабом</span><span class="item-price">2 300 ₸</span></div><p class="item-desc">Краб, майонез, спайс-соус, икра тобико, рис, нори.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Цезарь запеченный</span><span class="item-price">2 300 ₸</span></div><p class="item-desc">Куриное филе гриль, огурцы, томаты, пармезан,унаги соус, соус майонез с табикой нори, рис  .</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Жареный Цезарь ролл</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Курица гриль, салат лист, огурцы, томаты, цезарь-соус, сыр пармезан, рис , нори.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Американский с сёмгой</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Сливочный сыр креметте, семга, огурцы,рс , нори, соус унаги.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Эби темпура жареный</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Креветки, сыр креметте, соус унаги, кунжут,рис , нори.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Саке темпура жареный</span><span class="item-price">3 000 ₸</span></div><p class="item-desc">Лосось, нежный сыр креметте, соус унаги, рис, нори.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ролл Филадельфия</span><span class="item-price">3 200 ₸</span></div><p class="item-desc">Классический хит: сыр креметте, огурцы, рис, нори, покрыт слайсами нежного лосося.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ролл Калифорния</span><span class="item-price">2 300 ₸</span></div><p class="item-desc">Краб, икра тобико, рис, нори.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ролл Канада</span><span class="item-price">2 700 ₸</span></div><p class="item-desc">Сыр креметте, огурец, рис, нори, сверху копченый угорь, соус унаги, кунжут.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Горячий Сет (32 шт.)</span><span class="item-price">9 100 ₸</span></div><p class="item-desc">Американский с семгой, Саке темпура, Цезарь жареный, Запеченный с крабом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Филадельфия Сет (32 шт.)</span><span class="item-price">13 000 ₸</span></div><p class="item-desc">Филадельфия классик, Филадельфия острая, Филадельфия Deluxe, Филадельфия запеченная.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Ассорти Классик (32 шт.)</span><span class="item-price">8 700 ₸</span></div><p class="item-desc">Филадельфия, Калифорния, Саке хосомаки, Унаги хосомаки.</p></div>
+            </div>
+        </div>
+
+        <div id="drinks" class="category-block">
+            <h2 class="category-title">Напитки, Кофе и Лимонады</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Айран</span><span class="item-price">300 ₸</span></div><p class="item-desc">Освежающий кисломолочный напиток.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Вода ASU (0.5 л / 1 л)</span><span class="item-price">250 ₸ / 600 ₸</span></div><p class="item-desc">Минеральная вода.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Pepsi 0.5 л (разливное)</span><span class="item-price">700 ₸</span></div><p class="item-desc">Прохладная разливная пепси-кола.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Pepsi (0.5 л / 1 л в бутылке)</span><span class="item-price">650 ₸ / 1 000 ₸</span></div><p class="item-desc">Классический газированный напиток в бутылках.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Детский сок</span><span class="item-price">300 ₸</span></div><p class="item-desc">Натуральный пакетированный сок в ассортименте.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Компот домашний (0.5/1л)</span><span class="item-price">600 ₸ / 1 200 ₸</span></div><p class="item-desc">Стакан 600 ₸ или графин 1 литр 1200 ₸.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Молочные коктейли </span><span class="item-price">1 600 ₸</span></div><p class="item-desc">Вкусы на выбор: Бабл Гам, Шоколадный, Клубничный, Ванильный на выбор.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Лимонады фирменные (0.5л / 1л)</span><span class="item-price">1000 ₸ / 2100 ₸</span></div><p class="item-desc">Вкусы: Малина-Гранат, Юзу-Матча, Манго-Юзу, Цитрусовый, Классический мохито, Клубничный мохито, Маракуйя-манго.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Смузи </span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Вкусы: Клубничный, Ягодный, Ананасовый на выбор.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Кофе Flat White</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Крепкий кофейный напиток с  эспрессо и молоком.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Кофе Американо / Айс Американо</span><span class="item-price">1 000 ₸</span></div><p class="item-desc">Классический эспрессо с горячей водой или со льдом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Капучино / Айс Капучино</span><span class="item-price">1 400 ₸</span></div><p class="item-desc">Классический или холодный кофейный напиток с пышной пенкой.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Латте / Айс Латте</span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Нежный молочно-кофейный напиток.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Кофе Фраппучино</span><span class="item-price">1 400 ₸</span></div><p class="item-desc">Холодный взбитый кофе с молоком и сиропом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Матча-Латте / Айс Матча Манго</span><span class="item-price">1 200 /1 600₸</span></div><p class="item-desc">Японский чай матча с молоком или фруктовым тропическим манго.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Кофе Раф </span><span class="item-price">1 200 ₸</span></div><p class="item-desc">Сливочный нежный кофе .</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чай чайники </span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Имбирный, Ташкентский, Ягодный, Марокканский, Жасмин, Облепиховый, Пуэр, Чай Карак, Золото Есика.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Классический черный / зеленый чай (чайник)</span><span class="item-price">900/1 200 ₸</span></div><p class="item-desc">Традиционный заварной чайник.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чашка чая (Черный / Зеленый)</span><span class="item-price">250/200 ₸</span></div><p class="item-desc">Порционная кружка свежего чая.</p></div>
+            </div>
+        </div>
+
+        <div id="desserts-other" class="category-block">
+            <h2 class="category-title">Десерты, Детские комбо, Гарниры и Соусы</h2>
+            <div class="menu-grid">
+                <div class="menu-item"><div class="item-header"><span class="item-name">Чизкейк Нью-Йорк</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Классический творожно-сливочный нежный десерт.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Торт «Медовик»</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Мягкие медовые коржи со сметанным кремом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Торт «Прага»</span><span class="item-price">1 800 ₸</span></div><p class="item-desc">Насыщенный шоколадный классический торт.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Лепешка тандырная</span><span class="item-price">300 ₸</span></div><p class="item-desc">Свежевыпеченная ароматная традиционная лепешка.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Хлебная корзина</span><span class="item-price">900 ₸</span></div><p class="item-desc">Свеже выпеченый хлеб.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Баурсаки (корзина)</span><span class="item-price">1 000 ₸</span></div><p class="item-desc">Горячие, пышные, домашние баурсаки.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Детское комбо: Чикен Фри</span><span class="item-price">2 800 ₸</span></div><p class="item-desc">Жареное куриное филе в хрустящей панировке. Подается с картофелем фри, соусом и посыпается хрустящим жареным луком.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Комбо Чебуречки</span><span class="item-price">2 600 ₸</span></div><p class="item-desc">Мини-чебуречки (6 шт.). Подаются с картофелем фри, майонезом и кетчупом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Комбо Сырные палочки</span><span class="item-price">2 800 ₸</span></div><p class="item-desc">Сырные палочки (6 шт.). Подаются с золотистым картофелем фри, майонезом и кетчупом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Комбо Наггетсы</span><span class="item-price">2 800 ₸</span></div><p class="item-desc">Куриные наггетсы с картофелем фри, нежным майонезом и кетчупом.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Гарнир: Рис отварной</span><span class="item-price">500 ₸</span></div><p class="item-desc">Рассыпчатый белый рис.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Гарнир: Картофель Фри</span><span class="item-price">900 ₸</span></div><p class="item-desc">Хрустящие классические палочки картофеля.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Гарнир: Картофельные дольки</span><span class="item-price">1 000 ₸</span></div><p class="item-desc">Аппетитные дольки картофеля со специями.</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Фирменные Соусы</span><span class="item-price">200-500 ₸</span></div><p class="item-desc">Шашлычный (200), Ладжан (300), Сырный (300), Кетчуп (250), Сацебели (500), Майонез (300), Соус на донер (350), Чесночный (250).</p></div>
+                <div class="menu-item"><div class="item-header"><span class="item-name">Дополнительные топпинги</span><span class="item-price50-450 ₸</span></div><p class="item-desc">Лук репчатый (50), Имбирь (100), Лаваш (150), Сироп ваниль/карамель (200), Лимон 50г (200), Молоко 30мл (170),Молоко 70мл (250) , Мёд 50мл (250), Халапеньо (450).</p></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function filterCategory(categoryId) {
+            const blocks = document.querySelectorAll('.category-block');
+            blocks.forEach(block => block.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(categoryId).classList.add('active');
+            event.target.classList.add('active');
+            
+            window.scrollTo({ top: document.querySelector('header').offsetHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
